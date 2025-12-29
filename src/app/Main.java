@@ -3,6 +3,7 @@ package app;
 import service.BankService;
 import service.impl.BankServiceImpl;
 
+import java.lang.reflect.AccessFlag;
 import java.util.Scanner;
 
 public class Main {
@@ -31,10 +32,10 @@ public class Main {
                     case "1" -> openAccount(sc, bankService);
                     case "2" -> deposit(sc, bankService);
                     case "3" -> withdraw(sc, bankService);
-                    case "4" -> transfer(sc);
-                    case "5" -> statement(sc);
+                    case "4" -> transfer(sc, bankService);
+                    case "5" -> statement(sc, bankService);
                     case "6" -> listAccounts(sc, bankService);
-                    case "7" -> searchAccounts(sc);
+                    case "7" -> searchAccounts(sc, bankService);
                     default -> {
                         System.out.println("Unknown option selected : " + input);
                     }
@@ -62,6 +63,7 @@ public class Main {
         String amountStr = sc.nextLine().trim();
         double initialAmount = Double.parseDouble(amountStr);
         String accountNumber = bankService.openAccount(name,email,type);
+        String customerId = bankService.addCustomer(name, email);
         if (initialAmount  > 0){
             bankService.deposit(accountNumber, initialAmount, "Deposit");
         }
@@ -86,16 +88,25 @@ public class Main {
         Double amount = Double.valueOf(amountStr);
         bankService.withdraw(accountNumber, amount, "Withdraw");
         System.out.println("Withdrawn");
-
-
     }
 
-    private static void transfer(Scanner sc) {
-
+    private static void transfer(Scanner sc, BankService bankService) {
+        System.out.println("From Account: ");
+        String from = sc.nextLine().trim();
+        System.out.println("To Amount: ");
+        String to = sc.nextLine().trim();
+        System.out.println("Transfer Amount: ");
+        String amountStr = sc.nextLine().trim();
+        Double amount = Double.valueOf(amountStr);
+        bankService.transfer(from, to, amount, "Transfer");
+        System.out.println("Transferred");
     }
 
-    private static void statement(Scanner sc) {
-
+    private static void statement(Scanner sc, BankService bankService) {
+        System.out.println("Account Number: ");
+        String accountNumber = sc.nextLine().trim();
+        System.out.println("Statement generated");
+        bankService.getStatement(accountNumber).forEach((transaction) -> System.out.println(transaction.toString()));
     }
 
     private static void listAccounts(Scanner sc, BankService bankService) {
@@ -104,7 +115,9 @@ public class Main {
         );
     }
 
-    private static void searchAccounts(Scanner sc) {
-
+    private static void searchAccounts(Scanner sc, BankService bankService) {
+        System.out.println("Customer name contains: ");
+        String query = sc.nextLine().trim();
+        bankService.searchAccountByCustomerName(query).forEach((account -> System.out.println(account.toString())));
     }
 }

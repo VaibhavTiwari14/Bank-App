@@ -30,6 +30,18 @@ public class Transaction {
     public String getNote() { return note; }
     public TransactionType getType() { return type; }
 
+    @Override
+    public String toString() {
+        return "Transaction{" +
+                "id='" + id + '\'' +
+                ", accountNumber='" + accountNumber + '\'' +
+                ", amount=" + amount +
+                ", timestamp=" + timestamp +
+                ", note='" + note + '\'' +
+                ", type=" + type +
+                '}';
+    }
+
     // ===========================
     //        BUILDER CLASS
     // ===========================

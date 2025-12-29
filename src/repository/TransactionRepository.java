@@ -1,11 +1,10 @@
 package repository;
 
+import domain.Account;
 import domain.Transaction;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class TransactionRepository {
     private final Map<String, List<Transaction>> txByAccount = new HashMap<>();
@@ -14,7 +13,9 @@ public class TransactionRepository {
         txByAccount.computeIfAbsent(transaction.getAccountNumber(),
                 (k) -> new ArrayList<>()
                 ).add(transaction);
+    }
 
-
+    public List<Transaction> findByAccount(Account account){
+        return txByAccount.getOrDefault(account.getAccountNumber(), Collections.emptyList()).stream().sorted(Comparator.comparing(Transaction::getTimestamp)).collect(Collectors.toList());
     }
 }
