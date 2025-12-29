@@ -3,6 +3,8 @@ package service.impl;
 import domain.Account;
 import domain.Customer;
 import domain.Transaction;
+import exceptions.AccountNotFoundException;
+import exceptions.InsufficientBalanceException;
 import repository.AccountRepository;
 import repository.CustomerRepository;
 import repository.TransactionRepository;
@@ -46,7 +48,7 @@ public class BankServiceImpl implements BankService {
 
     @Override
     public void deposit(String accountNumber, Double amount, String note) {
-        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new RuntimeException("Account not found: " + accountNumber));
+        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new AccountNotFoundException("Account not found: " + accountNumber));
         Double newBalance = account.getBalance() + amount;
         account.setBalance(newBalance);
         Transaction transaction = new Transaction
@@ -64,8 +66,8 @@ public class BankServiceImpl implements BankService {
 
     @Override
     public void withdraw(String accountNumber, Double amount, String note) {
-        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new RuntimeException("Account not found: " + accountNumber));
-        if(account.getBalance().compareTo(amount) < 0) throw new RuntimeException("Insufficient balance: " + account.getBalance());
+        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() -> new AccountNotFoundException("Account not found: " + accountNumber));
+        if(account.getBalance().compareTo(amount) < 0) throw new InsufficientBalanceException("Insufficient balance: " + account.getBalance());
         Double newBalance = account.getBalance() - amount;
         account.setBalance(newBalance);
         Transaction transaction = new Transaction
@@ -84,10 +86,10 @@ public class BankServiceImpl implements BankService {
     @Override
     public void transfer(String from, String to, Double amount, String note) {
         if(from.equalsIgnoreCase(to)) throw new RuntimeException("Cannot transfer to your own account");
-        Account fromAccount = accountRepository.findByAccountNumber(from).orElseThrow(() ->  new RuntimeException("Account not found: " + from));
-        Account toAccount = accountRepository.findByAccountNumber(to).orElseThrow(() ->  new RuntimeException("Account not found: " + to));
+        Account fromAccount = accountRepository.findByAccountNumber(from).orElseThrow(() ->  new AccountNotFoundException("Account not found: " + from));
+        Account toAccount = accountRepository.findByAccountNumber(to).orElseThrow(() ->  new AccountNotFoundException("Account not found: " + to));
         if(fromAccount.getBalance() < amount)
-            throw new RuntimeException("Insufficient balance: " + fromAccount.getBalance());
+            throw new InsufficientBalanceException("Insufficient balance: " + fromAccount.getBalance());
         fromAccount.setBalance(fromAccount.getBalance() - amount);
         toAccount.setBalance(toAccount.getBalance() + amount);
         Transaction transaction1 = new Transaction
@@ -116,7 +118,7 @@ public class BankServiceImpl implements BankService {
 
     @Override
     public List<Transaction> getStatement(String accountNumber) {
-        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() ->  new RuntimeException("Account not found: " + accountNumber));
+        Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(() ->  new AccountNotFoundException("Account not found: " + accountNumber));
         return transactionRepository.findByAccount(account);
     }
 
